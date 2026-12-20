@@ -10,3 +10,14 @@ section{padding:9vw 9%}#story,#contact{background:#25150e;color:#faebd6}section:
 @media(prefers-reduced-motion:reduce){i,.visual img{animation:none}i,.visual{translate:none;transform:none}}
 .cup{left:44%;top:30%;transform-origin:top left;transform:translateY(calc(-55% + var(--pour)*55%)) rotate(calc(var(--pour)*-110deg))}
 .stream{opacity:clamp(0,(var(--pour) - .95)*20,1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:24px;margin:36px 0}
+.grid article{background:#fffaf2;padding:20px;border-radius:18px;display:flex;flex-direction:column}
+.grid img{width:100%;height:245px;object-fit:contain;mix-blend-mode:multiply}
+.grid h3{font:normal 27px Georgia;margin:18px 0}
+.sizes{margin-top:auto;display:flex;align-items:center;gap:6px}
+.sizes button{padding:10px 12px;border:1px solid #bca28b;border-radius:30px;font-size:14px}
+.sizes [aria-pressed=true]{background:#f4dfbf;border-color:#894627}
+.sizes b{margin-left:auto;font-size:22px}
+.grid .cta{text-align:center;padding:16px 6px}
+.enquire,.grid .qty{margin:10px auto 0;font-size:14px;height:40px}
+#shop .note{max-width:650px;font-size:15px}
