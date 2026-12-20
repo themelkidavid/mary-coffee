@@ -75,3 +75,13 @@ nav.open{background:var(--cream)}
 .caption h2,.finish h2{font-size:min(10vw,7svh)}
 }
 @media(max-height:500px){.opening .cta{top:82%;padding:12px 20px}.cherries{width:35svh;top:19%}.corners small,.corners a{font-size:8px}}
+#reels{display:flex;align-items:center;justify-content:space-evenly;gap:36px;background:var(--red);color:var(--cream);padding:6vw 5%}
+#reels small,#reels em{color:inherit}
+#reels .cta{color:var(--ink);background:var(--cream)}
+#reels .controls{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.controls button{font-size:22px;border:1px solid;border-radius:50%;width:44px;height:44px}
+.controls button:disabled{opacity:.38;cursor:default}
+.player{width:min(100%,348px);text-align:center;font-size:14px}
+.player iframe{width:100%;height:clamp(655px,175vw,735px);border:none;border-radius:14px;background:white;display:block;margin-bottom:16px}
+@media(max-width:920px) and (min-width:761px){nav{gap:1.5vw}.logo{width:155px}}
+@media(max-width:760px){#reels{flex-direction:column;text-align:center;padding:55px 4%}.controls{justify-content:center}#reels h2{margin-bottom:5px}}
