@@ -46,7 +46,7 @@ export default function Journey(){
  return <main id="home" ref={root}>
  <div className="pin">
  <div className="opening"><div className="sprite cherries"/><h1>WAKE UP TO<br/>REAL COFFEE</h1>
- <a className="cta" href="#shop">Shop coffee　↗</a></div>
+ <a className="cta" href="#walk-in">Coffee &amp; tea　↗</a></div>
  <div className="corners"><small>MARY COFFEE<br/>CHENNAI • SINCE 1970</small><a href="#mill-stop">SCROLL TO GRIND　↓</a></div>
  <div className="caption roast"><small>01　/　KARNATAKA</small><h2>From cherry<br/>to roast.</h2></div>
  <div className="caption grind"><small>02　/　THE MILL</small><h2>Freshly<br/>ground.</h2></div>

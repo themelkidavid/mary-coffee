@@ -1,0 +1,21 @@
+#walk-in{border-block:1px solid #30181033}
+#walk-in em,#walk-in caption,#walk-in p a{color:var(--red)}
+#walk-in p{max-width:100%}
+#walk-in p a,#shop .local{ text-decoration:underline;text-underline-offset:4px}
+.jump{display:flex;flex-wrap:wrap;gap:1.5em;font:bold 15px Arial;margin:2em 0}
+#walk-in table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+#walk-in caption{text-align:left;font:normal clamp(30px,4vw,58px) Georgia;padding:38px 0 18px}
+#walk-in :is(td,th){padding:16px 1%;border-bottom:1px solid #30181033;width:15%;white-space:nowrap}
+#walk-in th:first-child{text-align:left;width:auto;white-space:normal}
+#walk-in tbody th{font:normal clamp(18px,1.7vw,26px) Georgia}
+#walk-in thead{background:var(--ink);color:var(--cream)}
+#walk-in tr>*:last-child{padding-right:2%}
+#walk-in tbody tr:hover{background:#b520280a}
+@media(max-width:760px){
+ #walk-in{padding-inline:4%}
+ #walk-in table{font-size:clamp(12px,3.4vw,16px)}
+ #walk-in tbody th{font-size:clamp(15px,4vw,20px)}
+ #walk-in :is(td,th){width:16%;padding:14px .6%}
+ .jump{gap:12px;font-size:13px}
+}
+@media(min-width:761px) and (max-width:1100px){header nav{gap:1.25vw;font-size:13px}header .logo{width:145px}header{padding-inline:3%}}
