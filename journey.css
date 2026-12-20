@@ -1,0 +1,77 @@
+:root{--cream:#fff5e5;--ink:#301810;--red:#b52028}
+body,dialog,#home,#brew,.grid article{background:var(--cream);color:var(--ink)}
+#home{overflow:visible;height:460svh;--intro:0;--mill:0;--exit:0;--pack:0;--finish:0;--roast:0}
+.pin{position:sticky;top:0;height:100svh;overflow:hidden}
+#mill-stop{position:absolute;top:39%}
+.sprite{background:url('/ritual.jpg') no-repeat;background-size:200% 200%;aspect-ratio:1;mix-blend-mode:multiply}
+.opening,.corners,.fx,.finish{position:absolute;inset:0}
+.opening,.corners{opacity:calc(1 - var(--intro));mix-blend-mode:multiply}
+.opening{text-align:center;transform:translateY(calc(var(--intro)*-105%))}
+.cherries{margin:auto;width:min(49svh,70vw);position:relative;top:10svh;transform:rotate(-10deg) scale(calc(1 + var(--intro)*1.6));animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{to{translate:0 -1svh;rotate:4deg}}
+.opening h1,.caption h2,.finish h2{font:1000 min(16.5svh,13.6vw)/.85 Impact,'Arial Black',sans-serif;letter-spacing:-.055em;color:var(--red);margin:0;transform:scaleX(.82);text-transform:uppercase}
+.opening h1{position:absolute;top:52%;width:100%}
+.opening .cta{position:absolute;top:84%;left:50%;translate:-50% 0;white-space:nowrap}
+.corners,.finish{display:flex;justify-content:space-between;align-items:end;inset:auto 6% 6%;pointer-events:none}
+.corners a,small,section:not(#shop) small{font:700 11px/1.6 Arial;letter-spacing:1.4px;color:var(--ink)}
+.corners a{pointer-events:auto}
+.fx{pointer-events:none;mix-blend-mode:multiply}
+.seed,.grain,.mill,.pack{position:absolute;left:50%;top:0}
+.seed{width:min(7vw,8svh);background-position:100% 0;translate:-50% -50%}
+.grain{background:var(--ink);width:5px;height:8px;border-radius:70%}
+.mill{background-position:0 100%;width:min(54svh,76vw);translate:-50% -6%;top:calc(110% - var(--mill)*84% - var(--exit)*98%)}
+.pack{width:min(95svh,95vw);translate:-50% -15%;top:calc(114% - var(--pack)*99%);mix-blend-mode:multiply;transform:rotate(calc((1 - var(--pack))*12deg))}
+.caption{position:absolute;top:40%;left:6%;pointer-events:none}
+.caption h2,.finish h2{font-size:6vw;transform-origin:left;margin:12px 0}
+.roast{opacity:var(--roast)}
+.grind{opacity:calc(var(--mill) - var(--exit))}
+.finish{inset:0 6%;align-items:center;opacity:var(--finish);visibility:hidden}
+.finish>div{width:28%}
+.finish>div+div{text-align:right}
+.finish a{pointer-events:auto}
+#home:has(.pin) .finish{visibility:visible}
+#home .finish a{pointer-events:none}
+#home.ready .finish a{pointer-events:auto}
+.cta,.sizes [aria-pressed=true]{color:var(--cream);background:var(--red);border-color:var(--red)}
+#contact{background:var(--ink);color:var(--cream)}
+#contact em,#contact small{color:var(--cream)}
+#shop em,#shop small,.grid b{color:var(--red)}
+.grid article{border:1px solid #30181030}
+.grid h3{font-weight:bold}
+#brew{border-top:1px solid #30181030}
+.brass{width:min(38vw,60vh);background-position:100% 100%;transform:rotate(calc(-8deg*var(--pour))) scale(calc(1 + .1*var(--pour)))}
+.step{border-color:#30181044}.step.active{border-color:var(--red)}
+@media(max-width:760px){
+.cherries{top:17%;width:min(84vw,43svh)}
+.opening h1{font-size:min(15.5vw,15svh);top:54%}
+.opening .cta{top:74%}
+.corners{bottom:3%}.corners a,.corners small{font-size:9px}
+.caption{top:8%;left:0;width:100%;text-align:center}
+.caption h2,.finish h2{font-size:10vw;transform-origin:center}
+.finish{flex-direction:column;justify-content:space-between;inset:6% 5% 8%}
+.finish>div,.finish>div+div{width:100%;text-align:center}
+.finish p{margin:auto}
+.pack{width:min(165vw,78svh);top:calc(114% - var(--pack)*94%)}
+.brass{width:min(68vw,36svh);margin-top:30px}
+nav.open{background:var(--cream)}
+}
+@media(prefers-reduced-motion:reduce){
+#home{height:100svh}.cherries{animation:none}.fx,.caption,.finish,.corners a{display:none}
+.opening,.corners{opacity:1;transform:none}.brass{transform:none}
+}
+.pin,.sticky{background:var(--cream)}
+.opening h1,.caption h2,.finish h2{letter-spacing:0;word-spacing:.06em;line-height:.96;font-weight:700;transform:scaleX(1)}
+.opening h1{font-size:min(15.5svh,12.3vw)}
+.opening .cta{margin-top:0;top:86%}
+.caption h2,.finish h2{font-size:min(5.5vw,9svh)}
+.cherries{width:min(45svh,72vw);top:11svh}
+#home:not(.ready) .finish{visibility:hidden}
+#home.ready .opening,#home.ready .corners{visibility:hidden}
+.grain{width:3px;height:6px}
+@media(max-width:760px){
+.cherries{top:17%;width:min(85vw,42svh)}
+.opening h1{font-size:min(13.5vw,14svh)}
+.opening .cta{top:76%}
+.caption h2,.finish h2{font-size:min(10vw,7svh)}
+}
+@media(max-height:500px){.opening .cta{top:82%;padding:12px 20px}.cherries{width:35svh;top:19%}.corners small,.corners a{font-size:8px}}
