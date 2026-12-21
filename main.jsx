@@ -18,7 +18,7 @@ function Coffee({name,options,bag,adjust,qty,feed}){
  const [index,select]=useState(0)
  const [grams,id,image]=options[index],x=label(name,grams)
  const link={href:'https://www.amazon.in/dp/'+id+'?smid=A283K3VZRJ6FB1',target:'_blank',rel:'noopener noreferrer'}
- return <article><a {...link}><img src={'./'+image+'.jpg'} alt={x+' on Amazon'}/></a>
+ return <article><a {...link}><img loading="lazy" decoding="async" src={'./'+image+'.webp'} alt={x+' on Amazon'}/></a>
  <h3>{name}</h3><div className="sizes">{options.map(([g],i)=><button key={g} aria-pressed={index===i} onClick={()=>select(i)}>{g} g</button>)}<b>{feed ? '₹'+feed.prices[id] : 'See Amazon'}</b></div>
  <a {...link} className="cta" aria-label={'Buy '+x+' on Amazon'}>Buy on Amazon ↗</a>
  {bag[x]?qty(x):<button className="enquire" onClick={()=>adjust(x,1)}>＋ Add to enquiry bag</button>}</article>

@@ -1,5 +1,5 @@
 #walk-in{border-block:1px solid #30181033}
-#walk-in em,#walk-in caption,#walk-in p a{color:var(--red)}
+section#walk-in h2 em,#walk-in caption,#walk-in p a{color:var(--red)}
 #walk-in p{max-width:100%}
 #walk-in p a,#shop .local{ text-decoration:underline;text-underline-offset:4px}
 .jump{display:flex;flex-wrap:wrap;gap:1.5em;font:bold 15px Arial;margin:2em 0}

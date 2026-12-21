@@ -45,7 +45,7 @@ export default function Journey(){
  },[])
  return <main id="home" ref={root}>
  <div className="pin">
- <div className="opening"><div className="sprite cherries"/><h1>WAKE UP TO<br/>REAL COFFEE</h1>
+ <div className="opening"><img className="sprite cherries" src="./cherries.webp" width="627" height="627" fetchPriority="high" alt=""/><h1>WAKE UP TO<br/>REAL COFFEE</h1>
  <a className="cta" href="#walk-in">Coffee &amp; tea　↗</a></div>
  <div className="corners"><small>MARY COFFEE<br/>CHENNAI • SINCE 1970</small><a href="#mill-stop">SCROLL TO GRIND　↓</a></div>
  <div className="caption roast"><small>01　/　KARNATAKA</small><h2>From cherry<br/>to roast.</h2></div>
@@ -54,7 +54,7 @@ export default function Journey(){
  {particles.map(i=><div key={i} className="sprite seed"/>)}
  <div className="sprite mill"/>
  {particles.map(i=><div key={i} className="grain"/>)}
- <img className="pack" alt="" src="./hero.jpg"/>
+ <img className="pack" alt="" src="./pack.webp" fetchPriority="low"/>
  </div>
  <div className="finish"><div><small>03　/　MARY COFFEE</small><h2>Ready<br/>to brew.</h2></div><div><p>South Indian filter coffee, from Karnataka to your cup.</p><a className="cta" href="#shop">Find your blend　↓</a></div></div>
  </div><div id="mill-stop"/></main>
