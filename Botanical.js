@@ -29,8 +29,8 @@ function texture(){
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  return tex
 }
-export function botanical(canvas){
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+export function botanical(canvas,onTexture){
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:canvas.clientWidth>760})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,60)
  camera.position.z=6
  const light=(x,y,z,intensity,color)=>{
@@ -80,7 +80,7 @@ export function botanical(canvas){
   rim.rotation.y=PI/2;rim.scale.y=1.13
   pip.scale.set(.58,.83,.8);halves.push({sign,shell,pip})
  }
- const farm=grove()
+ const farm=grove(onTexture)
  // Backlit wisps rising over the roasting tray and the cup.
  const vapor=document.createElement('canvas')
  vapor.width=vapor.height=128
@@ -100,7 +100,7 @@ export function botanical(canvas){
  const dust=new T.Points(dustGeo,new T.PointsMaterial({color:0xffdb8c,size:.012,transparent:true,opacity:.55}))
  scene.add(dust)
  function size(w,h){
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2.5,3840/w))
+  renderer.setPixelRatio(Math.min(devicePixelRatio,w<=760?1.5:2.5,3840/w))
   renderer.setSize(w,h,false)
   camera.aspect=w/h;camera.updateProjectionMatrix()
  }

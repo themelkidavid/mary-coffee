@@ -1,13 +1,13 @@
 import {lens} from './Lens.js'
 import * as T from 'three'
 const {sin,cos,PI}=Math, V=(...v)=>new T.Vector3(...v)
-export function grove(){
+export function grove(onTexture){
  const stage=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.018,70)
  stage.fog=new T.FogExp2(0xdeb16f,.048)
  let seed=2049
  const r=()=>((seed=seed*16807%2147483647)/2147483647)
  const tex=name=>{
-  const map=new T.TextureLoader().load(name.startsWith('data:')?name:'./'+name+'.webp')
+  const map=new T.TextureLoader().load(name.startsWith('data:')?name:'./'+name+'.webp',onTexture)
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   return map
  }
@@ -251,7 +251,7 @@ export function grove(){
    const aim=targets.getPoint(u)
    cam.lookAt(aim);cam.rotateZ(.008*sin(11*u))
    dust.position.y=.2*sin(t*.94)
-   renderer.shadowMap.enabled=true
+   renderer.shadowMap.enabled=renderer.domElement.clientWidth>760
    renderer.shadowMap.type=T.PCFShadowMap
    optics.draw(renderer,stage,cam,Math.min(4.6,cam.position.distanceTo(aim)*.96))
    renderer.shadowMap.enabled=false

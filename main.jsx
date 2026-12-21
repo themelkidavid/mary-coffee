@@ -98,7 +98,7 @@ function App(){
  },[bag])
  useEffect(()=>{
  function scroll(){
- const box=guide.current.getBoundingClientRect(), p=Math.min(1,Math.max(0,-box.top/(box.height-innerHeight)))
+ const box=guide.current.getBoundingClientRect(), p=Math.min(1,Math.max(0,-box.top/(box.height-guide.current.firstElementChild.offsetHeight)))
  change(Math.min(2,Math.floor(p*3)))
  guide.current.style.setProperty('--pour',Math.min(1,Math.max(0,(p-.15)*3),Math.max(0,(1-p)*4)))
  }
@@ -118,7 +118,7 @@ function App(){
  <button className="cart" onClick={()=>dialog.current.showModal()}><svg width="18" height="20" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 7h14l1 13H2zM6 9V6a4 4 0 018 0v3"/></svg> Bag ({sum})</button><button className="mobile" aria-expanded={menu} onClick={()=>toggle(!menu)}>Menu</button></header>
 
  </Journey>
- <div id="brew" ref={guide}><section className="sticky"><div><small>Brewing guide　 /　 0{stage+1} of 03</small><h2>{steps[stage][0]}</h2><p>{steps[stage][1]}</p>{steps.map((s,i)=><button aria-label={s[0]} key={i} className={'step '+(stage===i?'active':'')} onClick={()=>scrollTo(0,scrollY+guide.current.getBoundingClientRect().top+(guide.current.offsetHeight-innerHeight)*(i+.4)/3)}/>)}</div>
+ <div id="brew" ref={guide}><section className="sticky"><div><small>Brewing guide　 /　 0{stage+1} of 03</small><h2>{steps[stage][0]}</h2><p>{steps[stage][1]}</p>{steps.map((s,i)=><button aria-label={s[0]} key={i} className={'step '+(stage===i?'active':'')} onClick={()=>scrollTo(0,scrollY+guide.current.getBoundingClientRect().top+(guide.current.offsetHeight-guide.current.firstElementChild.offsetHeight)*(i+.4)/3)}/>)}</div>
  <div className="sprite brass" aria-hidden="true"/></section></div>
  <WalkIn/>
  <section id="shop"><small>Online　 /　 Amazon India</small><h2>Find your <em>blend.</em></h2><a className="cta" href="https://www.amazon.in/s?me=A283K3VZRJ6FB1&ref=sf_seller_app_share_new" target="_blank" rel="noopener noreferrer">Shop on Amazon ↗</a><p><a className="local" href="#walk-in">View walk-in coffee &amp; tea prices ↑</a></p><p className="note">{feed?'Price list updated '+new Date(feed.updated+'T00:00:00').toLocaleDateString('en-IN',{dateStyle:'long'})+'.':'Check Amazon for current prices.'} Select a pack size to see its price. Final prices and availability may vary on Amazon.</p><div className="grid">{catalogue.map(([name,options])=><Coffee key={name} {...{name,options,bag,adjust,qty,feed}}/>)}</div><p>For chicory or other direct enquiries, <a href="#contact"><u>contact the shop</u></a>.</p><button className="cta" onClick={()=>dialog.current.showModal()}>View bag ({sum})　 ↗</button></section>

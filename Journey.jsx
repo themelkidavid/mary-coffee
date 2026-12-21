@@ -24,6 +24,7 @@ export default function Journey({children}){
  useEffect(()=>{
   const el=root.current,stage=el.querySelector('.cinema')
   let span,frame,auto=false,position=0,last=-1,previous=0,initialized=false
+  const phone=matchMedia('(max-width:760px), (pointer:coarse)')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const layers=stage.querySelectorAll('.backdrop')
   let world,loading=false,disposed=false
@@ -33,7 +34,7 @@ export default function Journey({children}){
    try{
     const {botanical}=await import('./Botanical.js')
     if(disposed)return
-    world=botanical(canvas.current)
+    world=botanical(canvas.current,()=>{if(!disposed)update()})
     world.size(stage.clientWidth,stage.clientHeight)
     update()
    }catch{
@@ -46,12 +47,13 @@ export default function Journey({children}){
    previous=now
    const top=el.getBoundingClientRect().top
    const target=clamp(-top/span)*length
+   if(!auto && top <= -span-stage.clientHeight)return
    if(auto){
     position=Math.min(length,position+dt)
     window.scrollTo({top:el.offsetTop+position/length*span,behavior:'instant'})
     if(position>=length)stop()
     else update()
-   }else if(!initialized||motion.matches||Math.abs(target-position)<.004||Math.abs(target-position)>5){
+   }else if(!initialized||phone.matches||motion.matches||Math.abs(target-position)<.004||Math.abs(target-position)>5){
     position=target
    }else{
     // Exponential damping is independent of scroll-event frequency.
@@ -76,7 +78,16 @@ export default function Journey({children}){
    world?.render(time)
   }
   function update(){if(!frame)frame=requestAnimationFrame(paint)}
-  function resize(){initialized=false;world?.size(stage.clientWidth,stage.clientHeight);span=Math.max(1,el.offsetHeight-stage.offsetHeight);update()}
+  let width,height
+  function resize(){
+   const w=stage.clientWidth,h=stage.clientHeight
+   if(width===w&&height===h)return
+   width=w;height=h
+   initialized=false
+   world?.size(w,h)
+   span=Math.max(1,el.offsetHeight-stage.offsetHeight)
+   update()
+  }
   function stop(){if(auto){auto=false;play(false)}}
   controls.current.stop=stop;controls.current.toggle=()=>{
    prepare()
@@ -87,10 +98,10 @@ export default function Journey({children}){
   }
   controls.current.go=i=>{
    stop();prepare()
-   window.scrollTo({top:el.offsetTop+(i?chapters[i][0]+.75:0)*span/length,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   window.scrollTo({top:el.offsetTop+(i?chapters[i][0]+.75:0)*span/length,behavior:motion.matches||phone.matches?'instant':'smooth'})
   }
   resize()
-  const events={scroll:update,resize,wheel:stop,keydown:e=>{if(e.key!=='Enter'&&e.key!==' ')stop()},touchmove:stop}
+  const events={scroll:update,resize,wheel:stop,keydown:e=>{if(e.key!=='Enter'&&e.key!==' ')stop()},touchstart:e=>{if(!e.target.closest('.watch'))stop()},touchmove:stop}
   Object.entries(events).forEach(([k,f])=>window.addEventListener(k,f,{passive:true}))
   return ()=>{auto=false;cancelAnimationFrame(frame);Object.entries(events).forEach(([k,f])=>window.removeEventListener(k,f));disposed=true;world?.dispose()}
  },[])

@@ -73,3 +73,11 @@ header.estateHeader{mix-blend-mode:normal;padding:0 5.2%;height:98px;gap:26px;fo
  .scrub::-webkit-slider-thumb{appearance:none;background:currentColor;width:10px;height:10px;border-radius:50%}
 }
 .no-webgl:is(.scene4,.scene5,.scene6) canvas{background:url(/cherries.webp) no-repeat 75% center/contain}
+@media(max-width:760px),(pointer:coarse){
+ #home.estate{height:550svh}
+ .estate #mill-stop{top:9.74%}
+ .cinema .copy{animation-duration:.18s}
+ .scrub{touch-action:pan-y pinch-zoom}
+ #brew{height:190svh}
+ #brew .sticky{height:100svh}
+}
