@@ -1,8 +1,10 @@
-import WalkIn from './WalkIn.jsx'
+import WalkInSection from './WalkIn.jsx'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
-import Journey from './Journey.jsx'
+import CoffeeJourney from './Journey.jsx'
+const WalkIn=React.memo(WalkInSection)
+const Journey=React.memo(CoffeeJourney)
 const legacy=['Bourbon Aged Coffee','Virgin Venezia','Death Wish – Liberica','Mocha Java','Dark Virgin – Venezia','Mary Coffee Degree Coffee','Chicory']
 const catalogue=[
  ['Death Wish – Liberica',[[250,'B09K78B6RS','71Qf0eAei3L'],[500,'B09K79D3F7','71TjMTKFzHL']]],
@@ -92,10 +94,12 @@ function App(){
  function scroll(){
  const box=guide.current.getBoundingClientRect(), p=Math.min(1,Math.max(0,-box.top/(box.height-innerHeight)))
  change(Math.min(2,Math.floor(p*3)))
- document.documentElement.style.setProperty('--pour',Math.min(1,Math.max(0,(p-.15)*3),Math.max(0,(1-p)*4)))
- document.documentElement.style.setProperty('--y',Math.min(innerHeight,scrollY)+'px')
+ guide.current.style.setProperty('--pour',Math.min(1,Math.max(0,(p-.15)*3),Math.max(0,(1-p)*4)))
  }
- scroll();addEventListener('scroll',scroll);return()=>removeEventListener('scroll',scroll)
+ const observer=new ResizeObserver(scroll)
+ observer.observe(guide.current)
+ addEventListener('scroll',scroll,{passive:true})
+ return()=>{observer.disconnect();removeEventListener('scroll',scroll)}
  },[])
  const chosen=products.filter(x=>bag[x]),sum=chosen.reduce((n,x)=>n+bag[x],0)
  function adjust(x,n){set({...bag,[x]:Math.max(0,(bag[x]||0)+n)})}

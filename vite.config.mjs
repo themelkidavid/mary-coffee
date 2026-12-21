@@ -2,6 +2,14 @@ import { defineConfig } from 'vite'
 
 // The single-page site's complete stylesheet is about 4 KiB compressed.
 export default defineConfig({
+  resolve: {
+    alias: {
+      'react-dom/client': 'preact/compat/client',
+      'react/jsx-runtime': 'preact/jsx-runtime',
+      'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
+      react: 'preact/compat'
+    }
+  },
   plugins: [{
     name: 'inline-page-css',
     apply: 'build',
