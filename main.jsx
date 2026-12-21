@@ -65,6 +65,28 @@ function Reels(){
  <a target="_blank" rel="noopener noreferrer" href={'https://www.instagram.com/reel/'+code+'/'}>Watch this Reel on Instagram ↗</a></div>}
  </section>
 }
+// Give the first screen a paint before laying out the tables and catalogue.
+// Deep links and history navigation need their target positions immediately.
+function BelowFold({children}){
+ const [stage,show]=useState(()=>location.hash||performance.getEntriesByType('navigation')[0]?.type!=='navigate'?2:0)
+ useEffect(()=>{
+  if(stage===2)return
+  const id=requestAnimationFrame(()=>show(stage+1))
+  return ()=>cancelAnimationFrame(id)
+ },[stage])
+ // A quick tap can set the fragment before the shop is mounted.
+ React.useLayoutEffect(()=>{
+  if(stage!==2||!location.hash)return
+  const target=document.getElementById(location.hash.slice(1))
+  if(target && !target.closest('#home,#brew'))target.scrollIntoView()
+ },[stage])
+ return <>{stage>=1&&<WalkIn/>}{stage===2&&children}</>
+}
+function priceDate(iso){
+ const [year,month,day]=iso.split('-')
+ const months='January February March April May June July August September October November December'.split(' ')
+ return Number(day)+' '+months[Number(month)-1]+' '+year
+}
 function App(){
  const [feed,setFeed]=useState(null)
  useEffect(()=>{
@@ -119,9 +141,9 @@ function App(){
 
  </Journey>
  <div id="brew" ref={guide}><section className="sticky"><div><small>Brewing guide　 /　 0{stage+1} of 03</small><h2>{steps[stage][0]}</h2><p>{steps[stage][1]}</p>{steps.map((s,i)=><button aria-label={s[0]} key={i} className={'step '+(stage===i?'active':'')} onClick={()=>scrollTo(0,scrollY+guide.current.getBoundingClientRect().top+(guide.current.offsetHeight-guide.current.firstElementChild.offsetHeight)*(i+.4)/3)}/>)}</div>
- <div className="sprite brass" aria-hidden="true"/></section></div>
- <WalkIn/>
- <section id="shop"><small>Online　 /　 Amazon India</small><h2>Find your <em>blend.</em></h2><a className="cta" href="https://www.amazon.in/s?me=A283K3VZRJ6FB1&ref=sf_seller_app_share_new" target="_blank" rel="noopener noreferrer">Shop on Amazon ↗</a><p><a className="local" href="#walk-in">View walk-in coffee &amp; tea prices ↑</a></p><p className="note">{feed?'Price list updated '+new Date(feed.updated+'T00:00:00').toLocaleDateString('en-IN',{dateStyle:'long'})+'.':'Check Amazon for current prices.'} Select a pack size to see its price. Final prices and availability may vary on Amazon.</p><div className="grid">{catalogue.map(([name,options])=><Coffee key={name} {...{name,options,bag,adjust,qty,feed}}/>)}</div><p>For chicory or other direct enquiries, <a href="#contact"><u>contact the shop</u></a>.</p><button className="cta" onClick={()=>dialog.current.showModal()}>View bag ({sum})　 ↗</button></section>
+ <img className="sprite brass" loading="lazy" decoding="async" src="./brass.webp" alt=""/></section></div>
+ <BelowFold>
+ <section id="shop"><small>Online　 /　 Amazon India</small><h2>Find your <em>blend.</em></h2><a className="cta" href="https://www.amazon.in/s?me=A283K3VZRJ6FB1&ref=sf_seller_app_share_new" target="_blank" rel="noopener noreferrer">Shop on Amazon ↗</a><p><a className="local" href="#walk-in">View walk-in coffee &amp; tea prices ↑</a></p><p className="note">{feed?'Price list updated '+priceDate(feed.updated)+'.':'Check Amazon for current prices.'} Select a pack size to see its price. Final prices and availability may vary on Amazon.</p><div className="grid">{catalogue.map(([name,options])=><Coffee key={name} {...{name,options,bag,adjust,qty,feed}}/>)}</div><p>For chicory or other direct enquiries, <a href="#contact"><u>contact the shop</u></a>.</p><button className="cta" onClick={()=>dialog.current.showModal()}>View bag ({sum})　 ↗</button></section>
  <Reels/>
  <section id="contact"><small>Korattur　 /　 Chennai</small><h2>Visit <em>Mary Coffee.</em></h2><p>No. 28, Station Road, Venkatraman Nagar, near Korattur Bus Terminal, Korattur, Chennai 600080.</p><a href="tel:+919884131331">+91 98841 31331</a>　 <a href="mailto:marycoffeesales@gmail.com">marycoffeesales@gmail.com</a><div><Instagram/></div></section>
  <footer className="site-footer">
@@ -134,6 +156,12 @@ function App(){
  <a href="./legal.html#copyright">Copyright</a>
  </div>
  </footer>
+ </BelowFold>
  <dialog ref={dialog}><button style={{float:'right'}} aria-label="Close" onClick={()=>dialog.current.close()}>✕</button><h2>Your bag</h2>{chosen.map(x=><div key={x} className="row"><span>{x}</span>{qty(x)}</div>)}{sum?<><p>The shop will confirm prices and availability. Send your enquiry to continue.</p><a className="cta" href={'https://wa.me/919884131331?text='+encodeURIComponent(message)}>Enquire on WhatsApp ↗</a><p><a href={'mailto:marycoffeesales@gmail.com?subject=Coffee%20enquiry&body='+encodeURIComponent(message)}>Enquire by email</a></p></>:<p>Your bag is empty.</p>}<a href="#shop" onClick={()=>dialog.current.close()}>Continue shopping</a></dialog></>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+function mount(){
+ createRoot(document.getElementById('root')).render(<App/>)
+}
+// Separate module evaluation and initial rendering so input can run in between.
+if(window.scheduler?.yield && !location.hash)window.scheduler.yield().then(mount)
+else mount()

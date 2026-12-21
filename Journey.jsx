@@ -16,6 +16,10 @@ const chapters=[
  [23.4,'The roastery','Heat brings out','the aroma.'],
  [26.5,'Mary Coffee  ·  Chennai','From the hills','to your cup.']
 ]
+// Attach the fallback after the picture sources are in the DOM to avoid a second download.
+function setFallback(img){
+ if(img)img.src='./estate.webp'
+}
 const length=29
 const clamp=x=>Math.max(0,Math.min(1,x))
 export default function Journey({children}){
@@ -109,8 +113,10 @@ export default function Journey({children}){
  return <main ref={root} id="home" className="estate">
  <div className={'cinema scene'+index+(index===5||index===6?' pale':'')} onClick={e=>{if(e.target.closest('a,header button'))controls.current.stop?.()}}>
  {scenes.map((name,i)=>i===0?<picture key={i}>
+  <source type="image/avif" media="(max-width: 760px)" srcSet="./estate-mobile.avif"/>
+  <source type="image/avif" srcSet="./estate.avif"/>
   <source media="(max-width: 760px)" srcSet="./estate-mobile.webp"/>
-  <img className="backdrop estate" src={matchMedia("(max-width: 760px)").matches?"./estate-mobile.webp":"./estate.webp"} fetchPriority="high" alt=""/>
+  <img className="backdrop estate" ref={setFallback} fetchPriority="high" alt=""/>
  </picture>:<div key={i} className={'backdrop '+(name||'')}/>)}
  <canvas ref={canvas} aria-hidden="true"/><div className="shade"/>
  {children}

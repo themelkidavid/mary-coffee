@@ -27,6 +27,7 @@ const groups=[
  ]]
 ]
 export default function WalkIn(){
+ const rupees=React.useMemo(()=>new Intl.NumberFormat('en-IN'),[])
  React.useEffect(()=>{
   if(['#walk-in','#tea'].includes(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView()
  },[])
@@ -37,7 +38,7 @@ export default function WalkIn(){
  <div className="jump"><a href="#coffee-rates">Coffee ↓</a><a href="#tea">Assam tea ↓</a><a href="#darjeeling">Darjeeling tea ↓</a></div>
  {groups.map(([title,weights,rows],i)=><div key={title} id={['coffee-rates','tea','darjeeling'][i]}>
  <table><caption>{title}</caption><thead><tr><th scope="col">Variety</th>{weights.map(w=><th scope="col" key={w}>{w}</th>)}</tr></thead>
- <tbody>{rows.map(([name,...values])=><tr key={name}><th scope="row">{name}</th>{values.map((v,j)=><td key={weights[j]}>{v===null?'—':'₹'+v.toLocaleString('en-IN')}</td>)}</tr>)}</tbody></table>
+ <tbody>{rows.map(([name,...values])=><tr key={name}><th scope="row">{name}</th>{values.map((v,j)=><td key={weights[j]}>{v===null?'—':'₹'+rupees.format(v)}</td>)}</tr>)}</tbody></table>
  {i===0&&<p>Dark roast coffee powder is also available. <a href="#contact">Ask for the price ↓</a></p>}
  </div>)}
  <p>— indicates a pack size with no listed price.</p>

@@ -39,7 +39,7 @@ body,dialog,#home,#brew,.grid article{background:var(--cream);color:var(--ink)}
 .grid article{border:1px solid #30181030}
 .grid h3{font-weight:bold}
 #brew{border-top:1px solid #30181030}
-.brass{width:min(38vw,60vh);background-image:url("/brass.webp");transform:rotate(calc(-8deg*var(--pour))) scale(calc(1 + .1*var(--pour)))}
+.brass{width:min(38vw,60vh);display:block;transform:rotate(calc(-8deg*var(--pour))) scale(calc(1 + .1*var(--pour)))}
 .step{border-color:#30181044}.step.active{border-color:var(--red)}
 @media(max-width:760px){
 .cherries{top:17%;width:min(84vw,43svh)}
