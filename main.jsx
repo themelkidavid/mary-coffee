@@ -20,14 +20,14 @@ function Coffee({name,options,bag,adjust,qty,feed}){
  const link={href:'https://www.amazon.in/dp/'+id+'?smid=A283K3VZRJ6FB1',target:'_blank',rel:'noopener noreferrer'}
  return <article><a {...link}><img loading="lazy" decoding="async" src={'./'+image+'.webp'} alt={x+' on Amazon'}/></a>
  <h3>{name}</h3><div className="sizes">{options.map(([g],i)=><button key={g} aria-pressed={index===i} onClick={()=>select(i)}>{g} g</button>)}<b>{feed ? '₹'+feed.prices[id] : 'See Amazon'}</b></div>
- <a {...link} className="cta" aria-label={'Buy '+x+' on Amazon'}>Buy on Amazon ↗</a>
+ <a {...link} className="cta" aria-label={'Buy on Amazon ↗ — '+x}>Buy on Amazon ↗</a>
  {bag[x]?qty(x):<button className="enquire" onClick={()=>adjust(x,1)}>＋ Add to enquiry bag</button>}</article>
 }
 const steps=[['Brew the decoction.','Add two tablespoons of filter coffee powder to the upper chamber. Set the disc on top, pour in 100 ml of just-boiled water and cover.'],['Pour it high.','Allow 10–15 minutes for the decoction to drip through. Mix one part decoction with two parts hot milk. Sweeten to taste.'],['Finish with froth.','Pour gently between the tumbler and the davara a few times. Serve as soon as the foam rises.']]
 const instagramHandle='marycoffeeofficial'
 function Instagram({compact=false}){
  if(!instagramHandle)return null
- return <a aria-label="Mary Coffee on Instagram" href={'https://www.instagram.com/'+instagramHandle+'/'} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:9,minHeight:40}}>
+ return <a aria-label={compact?'Mary Coffee on Instagram':undefined} href={'https://www.instagram.com/'+instagramHandle+'/'} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:9,minHeight:40}}>
  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
  {!compact&&'Follow @'+instagramHandle}</a>
 }
