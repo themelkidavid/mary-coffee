@@ -112,10 +112,12 @@ function App(){
  const message='Hello Mary Coffee! Please confirm prices, pack sizes and availability for these quantities:\n'+chosen.map(x=>x+' × '+bag[x]).join('\n')
  const qty=x=><div className="qty"><button aria-label={'Remove one '+x} onClick={()=>adjust(x,-1)}>−</button>{bag[x]}<button aria-label={'Add one '+x} onClick={()=>adjust(x,1)}>+</button></div>
  return <>
- <header><a href="#home" aria-label="Mary Coffee home" className="logo"></a>
- <nav className={menu?'open':''} onClick={()=>toggle(false)}><a href="#mill-stop">Our coffee</a><a href="#walk-in">Coffee &amp; tea</a><a href="#shop">Amazon</a><a href="#brew">Brewing guide</a><a href="#reels">Reels</a><a href="#contact">Contact</a><Instagram compact/></nav>
+ <Journey>
+ <header className="estateHeader"><a href="#home" aria-label="Mary Coffee home" className="wordmark">Mary Coffee</a>
+ <nav className={menu?'open':''} onClick={()=>toggle(false)}><a href="#mill-stop">The journey</a><a href="#walk-in">Coffee &amp; tea</a><a href="#shop">Shop</a><a href="#brew">Brewing guide</a><a href="#reels">Reels</a><a href="#contact">Visit us</a></nav>
  <button className="cart" onClick={()=>dialog.current.showModal()}><svg width="18" height="20" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 7h14l1 13H2zM6 9V6a4 4 0 018 0v3"/></svg> Bag ({sum})</button><button className="mobile" aria-expanded={menu} onClick={()=>toggle(!menu)}>Menu</button></header>
- <Journey/>
+
+ </Journey>
  <div id="brew" ref={guide}><section className="sticky"><div><small>Brewing guide　 /　 0{stage+1} of 03</small><h2>{steps[stage][0]}</h2><p>{steps[stage][1]}</p>{steps.map((s,i)=><button aria-label={s[0]} key={i} className={'step '+(stage===i?'active':'')} onClick={()=>scrollTo(0,scrollY+guide.current.getBoundingClientRect().top+(guide.current.offsetHeight-innerHeight)*(i+.4)/3)}/>)}</div>
  <div className="sprite brass" aria-hidden="true"/></section></div>
  <WalkIn/>

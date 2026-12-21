@@ -1,87 +1,123 @@
-import React,{useEffect,useRef} from 'react'
+import React,{useEffect,useRef,useState} from 'react'
 import './journey.css'
+import './estate.css'
 
-const clamp=n=>Math.max(0,Math.min(1,n))
-// Keep the particle layers empty until the animation needs them.
-function particleLayer(layer,className){
- const nodes=[]
- return (visible,draw)=>{
-  layer.hidden=!visible
-  if(!visible)return
-  if(!nodes.length){
-   for(let i=0;i<92;i++){
-    const node=document.createElement('div')
-    node.className=className
-    nodes.push(node)
-   }
-   layer.append(...nodes)
-  }
-  nodes.forEach(draw)
- }
-}
-export default function Journey(){
- const root=useRef(null)
+
+const scenes=['estate','forest',null,null,'red','ivory','ivory','yard','roast','cup']
+const chapters=[
+ [0,'Korattur, Chennai  ·  Since 1970','Grown in the hills.','Brewed in Chennai.'],
+ [2.7,'The estate','Morning in','the coffee rows.'],
+ [6.1,'The harvest','Picked at','peak ripeness.'],
+ [9.5,'The roots','Beneath','the canopy.'],
+ [12.2,'The seed','It starts with','a single seed.'],
+ [15,'The blossom','A brief','white bloom.'],
+ [17.7,'The fruit','Two beans','inside a cherry.'],
+ [20.2,'The drying yard','Dried in','the sunshine.'],
+ [23.4,'The roastery','Heat brings out','the aroma.'],
+ [26.5,'Mary Coffee  ·  Chennai','From the hills','to your cup.']
+]
+const length=29
+const clamp=x=>Math.max(0,Math.min(1,x))
+export default function Journey({children}){
+ const root=useRef(),canvas=useRef(),controls=useRef({})
+ const [index,select]=useState(0),[playing,play]=useState(false)
  useEffect(()=>{
-  const el=root.current,scene=el.querySelector('.pin')
-  // Warm the small seed image before scrolling without affecting initial layout.
-  const seed=new Image()
-  seed.fetchPriority='low'
-  seed.src='./seed.webp'
-  const beans=particleLayer(el.querySelector('.beans'),'sprite seed')
-  const dust=particleLayer(el.querySelector('.dust'),'grain')
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let frame,previous
-  function render(){
-   frame=null
-   const h=scene.offsetHeight,w=scene.offsetWidth
-   const p=clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-h))
-   if(previous===p&&(p===0||p===1))return
-   previous=p
-   el.classList.toggle("ready",p>.78)
-   const phase=(a,b)=>clamp((p-a)/(b-a))
-   const set=(key,n)=>el.style.setProperty('--'+key,n)
-   set('intro',phase(0,.21))
-   set('roast',phase(.16,.29)-phase(.39,.49))
-   set('mill',phase(.24,.47))
-   set('exit',phase(.56,.8))
-   set('pack',phase(.61,.85))
-   set('finish',phase(.78,.92))
-   const lip=h*(1.1-.84*phase(.24,.47)-.98*phase(.56,.8))
-   beans(p>.08&&p<.6,(b,i)=>{
-    const t=phase(.08+(i%9)*.022,.44+(i%11)*.014)
-    const x=Math.sin(i*37+1)*w*.48*(1-t)+Math.cos(i*9)*Math.min(w*.09,h*.08)*t
-    const y=(-.14-(i%8)*.08)*h*(1-t*t)+lip*t*t
-    b.style.transform='translate('+x+'px,'+y+'px) rotate('+(i*53+t*400)+'deg) scale('+((.5+i%5*.25)*(1-t*.65))+')'
-    b.style.opacity=phase(.08,.18)*(1-phase(.53,.6))*(1-clamp((t-.95)*20))
-   })
-   dust(p>.46&&p<.83,(b,i)=>{
-    const t=(p*6+i*.618)%1
-    const start=lip+Math.min(h*.54,w*.76)*.61
-    const end=h*(1.14-.99*phase(.61,.85))
-    b.style.transform='translate('+(Math.sin(i*55)*t*16)+'px,'+(start+(end-start)*t*t)+'px)'
-    b.style.opacity=phase(.46,.51)-phase(.76,.83)
-   })
+  const el=root.current,stage=el.querySelector('.cinema')
+  let span,frame,auto=false,position=0,last=-1,previous=0,initialized=false
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  const layers=stage.querySelectorAll('.backdrop')
+  let world,loading=false,disposed=false
+  async function prepare(){
+   if(loading||disposed)return
+   loading=true
+   try{
+    const {botanical}=await import('./Botanical.js')
+    if(disposed)return
+    world=botanical(canvas.current)
+    world.size(stage.clientWidth,stage.clientHeight)
+    update()
+   }catch{
+    stage.classList.add('no-webgl')
+   }
   }
-  const update=()=>{if(!frame&&!reduced.matches)frame=requestAnimationFrame(render)}
-  const observer=new ResizeObserver(update)
-  observer.observe(scene)
-  reduced.addEventListener('change',update)
-  addEventListener('resize',update);addEventListener('scroll',update,{passive:true})
-  return ()=>{observer.disconnect();reduced.removeEventListener('change',update);removeEventListener('resize',update);removeEventListener('scroll',update);cancelAnimationFrame(frame)}
+  function paint(now){
+   frame=0
+   const dt=previous?Math.min(.064,(now-previous)*.001):1/60
+   previous=now
+   const top=el.getBoundingClientRect().top
+   const target=clamp(-top/span)*length
+   if(auto){
+    position=Math.min(length,position+dt)
+    window.scrollTo({top:el.offsetTop+position/length*span,behavior:'instant'})
+    if(position>=length)stop()
+    else update()
+   }else if(!initialized||motion.matches||Math.abs(target-position)<.004||Math.abs(target-position)>5){
+    position=target
+   }else{
+    // Exponential damping is independent of scroll-event frequency.
+    position+=(target-position)*(1-Math.exp(-dt*10))
+    update()
+   }
+   initialized=true
+   const time=position
+   if(time>0&&time<length)prepare()
+   if(top < -span-stage.clientHeight)return
+   const i=chapters.reduce((n,c,k)=>time>=c[0]?k:n,0)
+   if(i!==last){last=i;select(i)}
+   layers.forEach((layer,k)=>{
+    if(k>0&&time>0&&time>chapters[k][0]-4&&scenes[k]&&k!==4&&k!==5&&k!==6&&!layer.style.backgroundImage)
+     layer.style.backgroundImage='url(./'+scenes[k]+'.webp)'
+    const fade=k?clamp((time-chapters[k][0]+.65)/1.3):1
+    if(k===2||k===3)return
+    const next=k===1?clamp((time-11.55)/1.3):k===9?0:clamp((time-chapters[k+1][0]+.65)/1.3)
+    layer.style.opacity=next===1?0:fade*fade*(3-2*fade)
+   })
+
+   world?.render(time)
+  }
+  function update(){if(!frame)frame=requestAnimationFrame(paint)}
+  function resize(){initialized=false;world?.size(stage.clientWidth,stage.clientHeight);span=Math.max(1,el.offsetHeight-stage.offsetHeight);update()}
+  function stop(){if(auto){auto=false;play(false)}}
+  controls.current.stop=stop;controls.current.toggle=()=>{
+   prepare()
+   if(auto)return stop()
+   if(position>28.9)position=0
+   previous=performance.now()
+   auto=true;play(true);update()
+  }
+  controls.current.go=i=>{
+   stop();prepare()
+   window.scrollTo({top:el.offsetTop+(i?chapters[i][0]+.75:0)*span/length,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  }
+  resize()
+  const events={scroll:update,resize,wheel:stop,keydown:e=>{if(e.key!=='Enter'&&e.key!==' ')stop()},touchmove:stop}
+  Object.entries(events).forEach(([k,f])=>window.addEventListener(k,f,{passive:true}))
+  return ()=>{auto=false;cancelAnimationFrame(frame);Object.entries(events).forEach(([k,f])=>window.removeEventListener(k,f));disposed=true;world?.dispose()}
  },[])
- return <main id="home" ref={root}>
- <div className="pin">
- <div className="opening"><img className="sprite cherries" src="./cherries.webp" width="627" height="627" fetchPriority="high" alt=""/><h1>WAKE UP TO<br/>REAL COFFEE</h1>
- <a className="cta" href="#walk-in">Coffee &amp; tea　↗</a></div>
- <div className="corners"><small>MARY COFFEE<br/>CHENNAI • SINCE 1970</small><a href="#mill-stop">SCROLL TO GRIND　↓</a></div>
- <div className="caption roast"><small>01　/　KARNATAKA</small><h2>From cherry<br/>to roast.</h2></div>
- <div className="caption grind"><small>02　/　THE MILL</small><h2>Freshly<br/>ground.</h2></div>
- <div className="fx" aria-hidden="true">
- <div className="beans"/>
- <div className="sprite mill"/>
- <div className="dust"/>
- <img className="pack" alt="" src="./pack.webp" fetchPriority="low"/>
+ const [,label,a,b]=chapters[index]
+ return <main ref={root} id="home" className="estate">
+ <div className={'cinema scene'+index+(index===5||index===6?' pale':'')} onClick={e=>{if(e.target.closest('a,header button'))controls.current.stop?.()}}>
+ {scenes.map((name,i)=>i===0?<picture key={i}>
+  <source media="(max-width: 760px)" srcSet="./estate-mobile.webp"/>
+  <img className="backdrop estate" src={matchMedia("(max-width: 760px)").matches?"./estate-mobile.webp":"./estate.webp"} fetchPriority="high" alt=""/>
+ </picture>:<div key={i} className={'backdrop '+(name||'')}/>)}
+ <canvas ref={canvas} aria-hidden="true"/><div className="shade"/>
+ {children}
+ <div className="copy" key={index}>
+ <div className="eyebrow">{label}</div>
+ <h1>{a}<br/>{b}</h1>
+ {index===0&&<p>South Indian filter coffee, freshly ground in Korattur<br className="wide"/> for over five decades.</p>}
+ {(index===0||index===9)&&<div className="actions">
+ <a href="#shop">Shop coffee <span>↗</span></a>
+ {index===0?<button onClick={()=>controls.current.go(1)}>Explore the journey ↓</button>:<a href="#walk-in">Coffee &amp; tea prices</a>}
+ </div>}
  </div>
- <div className="finish"><div><small>03　/　MARY COFFEE</small><h2>Ready<br/>to brew.</h2></div><div><p>South Indian filter coffee, from Karnataka to your cup.</p><a className="cta" href="#shop">Find your blend　↓</a></div></div>
- </div><div id="mill-stop"/></main>
+ <div className="timeline">
+ <button className="watch" onClick={()=>controls.current.toggle()}><span>{playing?'Ⅱ':'▶'}</span>{playing?'Pause film':index===9?'Replay film':'Play film'}</button>
+ <div className="track"><span>{String(index+1).padStart(2,'0')}</span><input className="scrub" type="range" min="1" max="10" aria-label="Coffee journey chapter" value={index+1} onInput={e=>controls.current.go(Number(e.currentTarget.value)-1)}/><div className="ticks">{chapters.map((c,i)=><button key={i} aria-label={'Go to '+c[1]} aria-current={i===index?'step':undefined} onClick={()=>controls.current.go(i)}/>)}</div>10</div>
+ <button className="next" onClick={()=>index<9?controls.current.go(index+1):document.getElementById('brew').scrollIntoView()}> {index===9?'Brewing guide':'Scroll to discover'} <span>↓</span></button>
+ </div>
+ </div>
+ <div id="mill-stop"/>
+ </main>
 }
