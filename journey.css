@@ -85,3 +85,9 @@ section#reels small,section#reels em{color:inherit}
 .player iframe{width:100%;height:clamp(655px,175vw,735px);border:none;border-radius:14px;background:white;display:block;margin-bottom:16px}
 @media(max-width:920px) and (min-width:761px){nav{gap:1.5vw}.logo{width:155px}}
 @media(max-width:760px){#reels{flex-direction:column;text-align:center;padding:55px 4%}.controls{justify-content:center}#reels h2{margin-bottom:5px}}
+
+.site-footer{background:var(--ink);color:var(--cream);border-top:1px solid #fff5e540;padding:24px 9%;font:14px/1.6 Arial,sans-serif}
+.site-footer,.site-footer div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px}
+.site-footer{justify-content:space-between}
+.site-footer a{padding:11px 0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.site-footer{padding:24px 6%;gap:12px}}

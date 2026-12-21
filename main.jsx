@@ -87,9 +87,15 @@ function App(){
   document.addEventListener('visibilitychange',refresh)
   return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
  },[])
- const [bag,set]=useState(()=>JSON.parse(localStorage.maryBag||'{}')), [stage,change]=useState(0), [menu,toggle]=useState(false)
+ const [bag,set]=useState(()=>{
+  try{return JSON.parse(localStorage.getItem('maryBag'))||{}}
+  catch{return {}}
+ }), [stage,change]=useState(0), [menu,toggle]=useState(false)
  const dialog=useRef(),guide=useRef()
- useEffect(()=>{localStorage.maryBag=JSON.stringify(bag)},[bag])
+ useEffect(()=>{
+  try{localStorage.setItem('maryBag',JSON.stringify(bag))}
+  catch{ /* Storage blocked or full. Keep the bag in memory for this visit. */ }
+ },[bag])
  useEffect(()=>{
  function scroll(){
  const box=guide.current.getBoundingClientRect(), p=Math.min(1,Math.max(0,-box.top/(box.height-innerHeight)))
@@ -116,6 +122,16 @@ function App(){
  <section id="shop"><small>Online　 /　 Amazon India</small><h2>Find your <em>blend.</em></h2><a className="cta" href="https://www.amazon.in/s?me=A283K3VZRJ6FB1&ref=sf_seller_app_share_new" target="_blank" rel="noopener noreferrer">Shop on Amazon ↗</a><p><a className="local" href="#walk-in">View walk-in coffee &amp; tea prices ↑</a></p><p className="note">{feed?'Price list updated '+new Date(feed.updated+'T00:00:00').toLocaleDateString('en-IN',{dateStyle:'long'})+'.':'Check Amazon for current prices.'} Select a pack size to see its price. Final prices and availability may vary on Amazon.</p><div className="grid">{catalogue.map(([name,options])=><Coffee key={name} {...{name,options,bag,adjust,qty,feed}}/>)}</div><p>For chicory or other direct enquiries, <a href="#contact"><u>contact the shop</u></a>.</p><button className="cta" onClick={()=>dialog.current.showModal()}>View bag ({sum})　 ↗</button></section>
  <Reels/>
  <section id="contact"><small>Korattur　 /　 Chennai</small><h2>Visit <em>Mary Coffee.</em></h2><p>No. 28, Station Road, Venkatraman Nagar, near Korattur Bus Terminal, Korattur, Chennai 600080.</p><a href="tel:+919884131331">+91 98841 31331</a>　 <a href="mailto:marycoffeesales@gmail.com">marycoffeesales@gmail.com</a><div><Instagram/></div></section>
+ <footer className="site-footer">
+ <span>© {new Date().getFullYear()} Mary Coffee. All rights reserved.</span>
+ <div role="navigation" aria-label="Legal information">
+ <a href="./legal.html#privacy">Privacy policy</a>
+ <a href="./legal.html#cookies">Cookies</a>
+ <a href="./legal.html#terms">Terms of use</a>
+ <a href="./legal.html#orders">Orders &amp; refunds</a>
+ <a href="./legal.html#copyright">Copyright</a>
+ </div>
+ </footer>
  <dialog ref={dialog}><button style={{float:'right'}} aria-label="Close" onClick={()=>dialog.current.close()}>✕</button><h2>Your bag</h2>{chosen.map(x=><div key={x} className="row"><span>{x}</span>{qty(x)}</div>)}{sum?<><p>The shop will confirm prices and availability. Send your enquiry to continue.</p><a className="cta" href={'https://wa.me/919884131331?text='+encodeURIComponent(message)}>Enquire on WhatsApp ↗</a><p><a href={'mailto:marycoffeesales@gmail.com?subject=Coffee%20enquiry&body='+encodeURIComponent(message)}>Enquire by email</a></p></>:<p>Your bag is empty.</p>}<a href="#shop" onClick={()=>dialog.current.close()}>Continue shopping</a></dialog></>
 }
 createRoot(document.getElementById('root')).render(<App/>)
