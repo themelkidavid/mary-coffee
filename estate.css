@@ -81,3 +81,13 @@ header.estateHeader{mix-blend-mode:normal;padding:0 5.2%;height:98px;gap:26px;fo
  #brew{height:190svh}
  #brew .sticky{height:100svh}
 }
+
+/* Fill the visible screen as mobile browser controls expand and collapse.
+   The outer sections keep their stable scroll heights. */
+@media(max-width:760px),(pointer:coarse){
+ .cinema,#brew .sticky{height:100dvh}
+ .timeline{bottom:max(4.8%,env(safe-area-inset-bottom))}
+ .timeline .watch,.timeline .next{min-height:44px}
+ .timeline .next{min-width:44px;justify-content:flex-end}
+ .watch span,.actions span,.cta{font-variant-emoji:text}
+}

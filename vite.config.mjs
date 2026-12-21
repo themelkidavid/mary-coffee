@@ -1,6 +1,30 @@
 import { defineConfig } from 'vite'
 
-// The single-page site's complete stylesheet is about 4 KiB compressed.
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+function versionedAssets(){
+  const images = ['estate.avif','estate-mobile.avif'].map(file => {
+    const rev = createHash('sha256').update(readFileSync('public/'+file)).digest('hex').slice(0,16)
+    return [file, file+'?rev='+rev]
+  })
+  const stamp = code => images.reduce((s,[file,url]) => s.replaceAll('./'+file, './'+url),code)
+  return {
+    name:'versioned-assets',
+    apply:'build',
+    enforce:'pre',
+    transformIndexHtml:{order:'pre',handler:stamp},
+    transform(code,id){ if(id.endsWith('/Journey.jsx')) return stamp(code) },
+    writeBundle({dir},bundle){
+      const scripts = Object.keys(bundle).filter(path=>path.endsWith('.js'))
+      const files = [...scripts,...images.map(([,url])=>url)]
+      const worker = readFileSync('asset-cache.js','utf8').replace('__ASSETS__',JSON.stringify(files))
+      writeFileSync(join(dir,'asset-cache.js'),worker)
+    }
+  }
+}
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -10,7 +34,7 @@ export default defineConfig({
       react: 'preact/compat'
     }
   },
-  plugins: [{
+  plugins: [versionedAssets(), {
     name: 'inline-page-css',
     apply: 'build',
     transformIndexHtml: {

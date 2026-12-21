@@ -82,21 +82,27 @@ export default function Journey({children}){
    world?.render(time)
   }
   function update(){if(!frame)frame=requestAnimationFrame(paint)}
-  let width,height
+  let width,height,resizeTimer
   function resize(){
    const w=stage.clientWidth,h=stage.clientHeight
-   if(width===w&&height===h)return
+   const travel=Math.max(1,el.offsetHeight-stage.offsetHeight)
+   if(width===w&&height===h&&travel===span)return
+   const toolbarOnly=phone.matches && width===w
    width=w;height=h
    initialized=false
-   world?.size(w,h)
-   span=Math.max(1,el.offsetHeight-stage.offsetHeight)
+   clearTimeout(resizeTimer)
+   // Let CSS fill intermediate toolbar sizes without reallocating WebGL every frame.
+   if(world && toolbarOnly){
+    resizeTimer=setTimeout(()=>{world.size(width,height);update()},120)
+   }else world?.size(w,h)
+   span=travel
    update()
   }
   function stop(){if(auto){auto=false;play(false)}}
   controls.current.stop=stop;controls.current.toggle=()=>{
    prepare()
    if(auto)return stop()
-   if(position>28.9)position=0
+   if(position>=chapters[9][0])position=0
    previous=performance.now()
    auto=true;play(true);update()
   }
@@ -105,9 +111,12 @@ export default function Journey({children}){
    window.scrollTo({top:el.offsetTop+(i?chapters[i][0]+.75:0)*span/length,behavior:motion.matches||phone.matches?'instant':'smooth'})
   }
   resize()
+  const observer=new ResizeObserver(resize)
+  observer.observe(stage)
+  observer.observe(el)
   const events={scroll:update,resize,wheel:stop,keydown:e=>{if(e.key!=='Enter'&&e.key!==' ')stop()},touchstart:e=>{if(!e.target.closest('.watch'))stop()},touchmove:stop}
   Object.entries(events).forEach(([k,f])=>window.addEventListener(k,f,{passive:true}))
-  return ()=>{auto=false;cancelAnimationFrame(frame);Object.entries(events).forEach(([k,f])=>window.removeEventListener(k,f));disposed=true;world?.dispose()}
+  return ()=>{auto=false;observer.disconnect();clearTimeout(resizeTimer);cancelAnimationFrame(frame);Object.entries(events).forEach(([k,f])=>window.removeEventListener(k,f));disposed=true;world?.dispose()}
  },[])
  const [,label,a,b]=chapters[index]
  return <main ref={root} id="home" className="estate">
@@ -125,12 +134,12 @@ export default function Journey({children}){
  <h1>{a}<br/>{b}</h1>
  {index===0&&<p>South Indian filter coffee, freshly ground in Korattur<br className="wide"/> for over five decades.</p>}
  {(index===0||index===9)&&<div className="actions">
- <a href="#shop">Shop coffee <span>↗</span></a>
+ <a href="#shop">Shop coffee <span>↗︎</span></a>
  {index===0?<button onClick={()=>controls.current.go(1)}>Explore the journey ↓</button>:<a href="#walk-in">Coffee &amp; tea prices</a>}
  </div>}
  </div>
  <div className="timeline">
- <button className="watch" onClick={()=>controls.current.toggle()}><span>{playing?'Ⅱ':'▶'}</span>{playing?'Pause film':index===9?'Replay film':'Play film'}</button>
+ <button className="watch" onClick={()=>controls.current.toggle()}><span>{playing?'Ⅱ':'▶︎'}</span>{playing?'Pause film':index===9?'Replay film':'Play film'}</button>
  <div className="track"><span>{String(index+1).padStart(2,'0')}</span><input className="scrub" type="range" min="1" max="10" aria-label="Coffee journey chapter" value={index+1} onInput={e=>controls.current.go(Number(e.currentTarget.value)-1)}/><div className="ticks">{chapters.map((c,i)=><button key={i} aria-label={'Go to '+c[1]} aria-current={i===index?'step':undefined} onClick={()=>controls.current.go(i)}/>)}</div>10</div>
  <button className="next" onClick={()=>index<9?controls.current.go(index+1):document.getElementById('brew').scrollIntoView()}> {index===9?'Brewing guide':'Scroll to discover'} <span>↓</span></button>
  </div>

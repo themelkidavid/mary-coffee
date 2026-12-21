@@ -22,7 +22,7 @@ function Coffee({name,options,bag,adjust,qty,feed}){
  const link={href:'https://www.amazon.in/dp/'+id+'?smid=A283K3VZRJ6FB1',target:'_blank',rel:'noopener noreferrer'}
  return <article><a {...link}><img loading="lazy" decoding="async" src={'./'+image+'.webp'} alt={x+' on Amazon'}/></a>
  <h3>{name}</h3><div className="sizes">{options.map(([g],i)=><button key={g} aria-pressed={index===i} onClick={()=>select(i)}>{g} g</button>)}<b>{feed ? '₹'+feed.prices[id] : 'See Amazon'}</b></div>
- <a {...link} className="cta" aria-label={'Buy on Amazon ↗ — '+x}>Buy on Amazon ↗</a>
+ <a {...link} className="cta" aria-label={'Buy on Amazon ↗︎ — '+x}>Buy on Amazon ↗︎</a>
  {bag[x]?qty(x):<button className="enquire" onClick={()=>adjust(x,1)}>＋ Add to enquiry bag</button>}</article>
 }
 const steps=[['Brew the decoction.','Add two tablespoons of filter coffee powder to the upper chamber. Set the disc on top, pour in 100 ml of just-boiled water and cover.'],['Pour it high.','Allow 10–15 minutes for the decoction to drip through. Mix one part decoction with two parts hot milk. Sweeten to taste.'],['Finish with froth.','Pour gently between the tumbler and the davara a few times. Serve as soon as the foam rises.']]
@@ -60,9 +60,9 @@ function Reels(){
  return <section id="reels">
  <div><small>Instagram　/　@marycoffeeofficial</small><h2>Latest <em>Reels.</em></h2>
  {codes.length>1&&<div className="controls"><button aria-label="Newer Reel" disabled={!current} onClick={()=>setIndex(current-1)}>←</button><span aria-live="polite">{current+1} / {codes.length}</span><button aria-label="Older Reel" disabled={current===codes.length-1} onClick={()=>setIndex(current+1)}>→</button></div>}
- <a className="cta" href="https://www.instagram.com/marycoffeeofficial/reels/" target="_blank" rel="noopener noreferrer">See all Reels ↗</a></div>
+ <a className="cta" href="https://www.instagram.com/marycoffeeofficial/reels/" target="_blank" rel="noopener noreferrer">See all Reels ↗︎</a></div>
  {code&&<div className="player"><iframe key={code} title={'Mary Coffee Instagram Reel '+(current+1)} src={'https://www.instagram.com/reel/'+code+'/embed/'} loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen/>
- <a target="_blank" rel="noopener noreferrer" href={'https://www.instagram.com/reel/'+code+'/'}>Watch this Reel on Instagram ↗</a></div>}
+ <a target="_blank" rel="noopener noreferrer" href={'https://www.instagram.com/reel/'+code+'/'}>Watch this Reel on Instagram ↗︎</a></div>}
  </section>
 }
 // Give the first screen a paint before laying out the tables and catalogue.
@@ -126,6 +126,7 @@ function App(){
  }
  const observer=new ResizeObserver(scroll)
  observer.observe(guide.current)
+ observer.observe(guide.current.firstElementChild)
  addEventListener('scroll',scroll,{passive:true})
  return()=>{observer.disconnect();removeEventListener('scroll',scroll)}
  },[])
@@ -143,7 +144,7 @@ function App(){
  <div id="brew" ref={guide}><section className="sticky"><div><small>Brewing guide　 /　 0{stage+1} of 03</small><h2>{steps[stage][0]}</h2><p>{steps[stage][1]}</p>{steps.map((s,i)=><button aria-label={s[0]} key={i} className={'step '+(stage===i?'active':'')} onClick={()=>scrollTo(0,scrollY+guide.current.getBoundingClientRect().top+(guide.current.offsetHeight-guide.current.firstElementChild.offsetHeight)*(i+.4)/3)}/>)}</div>
  <img className="sprite brass" loading="lazy" decoding="async" src="./brass.webp" alt=""/></section></div>
  <BelowFold>
- <section id="shop"><small>Online　 /　 Amazon India</small><h2>Find your <em>blend.</em></h2><a className="cta" href="https://www.amazon.in/s?me=A283K3VZRJ6FB1&ref=sf_seller_app_share_new" target="_blank" rel="noopener noreferrer">Shop on Amazon ↗</a><p><a className="local" href="#walk-in">View walk-in coffee &amp; tea prices ↑</a></p><p className="note">{feed?'Price list updated '+priceDate(feed.updated)+'.':'Check Amazon for current prices.'} Select a pack size to see its price. Final prices and availability may vary on Amazon.</p><div className="grid">{catalogue.map(([name,options])=><Coffee key={name} {...{name,options,bag,adjust,qty,feed}}/>)}</div><p>For chicory or other direct enquiries, <a href="#contact"><u>contact the shop</u></a>.</p><button className="cta" onClick={()=>dialog.current.showModal()}>View bag ({sum})　 ↗</button></section>
+ <section id="shop"><small>Online　 /　 Amazon India</small><h2>Find your <em>blend.</em></h2><a className="cta" href="https://www.amazon.in/s?me=A283K3VZRJ6FB1&ref=sf_seller_app_share_new" target="_blank" rel="noopener noreferrer">Shop on Amazon ↗︎</a><p><a className="local" href="#walk-in">View walk-in coffee &amp; tea prices ↑</a></p><p className="note">{feed?'Price list updated '+priceDate(feed.updated)+'.':'Check Amazon for current prices.'} Select a pack size to see its price. Final prices and availability may vary on Amazon.</p><div className="grid">{catalogue.map(([name,options])=><Coffee key={name} {...{name,options,bag,adjust,qty,feed}}/>)}</div><p>For chicory or other direct enquiries, <a href="#contact"><u>contact the shop</u></a>.</p><button className="cta" onClick={()=>dialog.current.showModal()}>View bag ({sum})　 ↗︎</button></section>
  <Reels/>
  <section id="contact"><small>Korattur　 /　 Chennai</small><h2>Visit <em>Mary Coffee.</em></h2><p>No. 28, Station Road, Venkatraman Nagar, near Korattur Bus Terminal, Korattur, Chennai 600080.</p><a href="tel:+919884131331">+91 98841 31331</a>　 <a href="mailto:marycoffeesales@gmail.com">marycoffeesales@gmail.com</a><div><Instagram/></div></section>
  <footer className="site-footer">
@@ -157,7 +158,7 @@ function App(){
  </div>
  </footer>
  </BelowFold>
- <dialog ref={dialog}><button style={{float:'right'}} aria-label="Close" onClick={()=>dialog.current.close()}>✕</button><h2>Your bag</h2>{chosen.map(x=><div key={x} className="row"><span>{x}</span>{qty(x)}</div>)}{sum?<><p>The shop will confirm prices and availability. Send your enquiry to continue.</p><a className="cta" href={'https://wa.me/919884131331?text='+encodeURIComponent(message)}>Enquire on WhatsApp ↗</a><p><a href={'mailto:marycoffeesales@gmail.com?subject=Coffee%20enquiry&body='+encodeURIComponent(message)}>Enquire by email</a></p></>:<p>Your bag is empty.</p>}<a href="#shop" onClick={()=>dialog.current.close()}>Continue shopping</a></dialog></>
+ <dialog ref={dialog}><button style={{float:'right'}} aria-label="Close" onClick={()=>dialog.current.close()}>✕</button><h2>Your bag</h2>{chosen.map(x=><div key={x} className="row"><span>{x}</span>{qty(x)}</div>)}{sum?<><p>The shop will confirm prices and availability. Send your enquiry to continue.</p><a className="cta" href={'https://wa.me/919884131331?text='+encodeURIComponent(message)}>Enquire on WhatsApp ↗︎</a><p><a href={'mailto:marycoffeesales@gmail.com?subject=Coffee%20enquiry&body='+encodeURIComponent(message)}>Enquire by email</a></p></>:<p>Your bag is empty.</p>}<a href="#shop" onClick={()=>dialog.current.close()}>Continue shopping</a></dialog></>
 }
 function mount(){
  createRoot(document.getElementById('root')).render(<App/>)
@@ -165,3 +166,9 @@ function mount(){
 // Separate module evaluation and initial rendering so input can run in between.
 if(window.scheduler?.yield && !location.hash)window.scheduler.yield().then(mount)
 else mount()
+
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+ const register=()=>navigator.serviceWorker.register('./asset-cache.js',{updateViaCache:'none'}).catch(()=>{})
+ if(document.readyState==='complete')register()
+ else window.addEventListener('load',register,{once:true})
+}
